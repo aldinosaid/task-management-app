@@ -3,6 +3,7 @@ import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import appLogo from '../assets/task-management-logo.png';
 import { authService } from '../api/services';
 import type { User } from '../types';
+import { AlertBanner } from './AlertBanner';
 
 interface Props {
     onAuthSuccess: (user: User, token: string) => void;
@@ -74,11 +75,7 @@ export const AuthPage: React.FC<Props> = ({ onAuthSuccess }) => {
                     </p>
                 </div>
 
-                {errorMsg && (
-                    <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                        {errorMsg}
-                    </div>
-                )}
+                <AlertBanner message={errorMsg} onDismiss={() => setErrorMsg('')} />
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     {mode === 'register' && (

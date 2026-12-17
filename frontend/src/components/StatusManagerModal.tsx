@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Trash2, X } from 'lucide-react';
 import type { TaskStatus } from '../types';
 import { statusService } from '../api/services';
+import { AlertBanner } from './AlertBanner';
 
 interface Props {
     isOpen: boolean;
@@ -107,9 +108,11 @@ export const StatusManagerModal: React.FC<Props> = ({ isOpen, onClose, statuses,
                     </button>
                 </div>
 
-                {errorMsg && (
-                    <div className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{errorMsg}</div>
-                )}
+                <AlertBanner
+                    message={errorMsg}
+                    onDismiss={() => setErrorMsg('')}
+                    className="mb-3"
+                />
 
                 <form onSubmit={handleAdd} className="mb-5 flex flex-wrap gap-2">
                     <input

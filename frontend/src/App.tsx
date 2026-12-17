@@ -15,6 +15,8 @@ import { TaskCard } from './components/TaskCard';
 import { TaskFormModal } from './components/TaskFormModal';
 import { StatusManagerModal } from './components/StatusManagerModal';
 import { AuditLogModal } from './components/AuditLogModal';
+import { ConfirmModal } from './components/ConfirmModal';
+import { ToastStack, type ToastItem } from './components/ToastStack';
 
 function App() {
   const [user, setUser] = useState<User | null>(() => {
@@ -37,12 +39,27 @@ function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatusId, setFilterStatusId] = useState('');
 
-  // Modal states
+  // Modal & toast states
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [defaultStatusId, setDefaultStatusId] = useState<string | undefined>();
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
   const [historyTask, setHistoryTask] = useState<Task | null>(null);
+  const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
+  const [deletingTask, setDeletingTask] = useState(false);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+
+  const pushToast = useCallback((type: ToastItem['type'], message: string) => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    setToasts((prev) => [...prev, { id, type, message }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 3200);
+  }, []);
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
 
   const handleLogout = useCallback(() => {
     localStorage.removeItem('token');
@@ -114,21 +131,44 @@ function App() {
     setIsTaskModalOpen(true);
   };
 
-  const handleDeleteTask = async (taskId: string) => {
-    if (!window.confirm('Are you sure you want to delete this task?')) return;
-    await taskService.remove(taskId);
-    await loadBoardData();
+  const handleRequestDeleteTask = (taskId: string) => {
+    const target = tasks.find((t) => t.id === taskId) || null;
+    setTaskToDelete(target);
+  };
+
+  const handleConfirmDeleteTask = async () => {
+    if (!taskToDelete) return;
+    setDeletingTask(true);
+    try {
+      await taskService.remove(taskToDelete.id);
+      setTaskToDelete(null);
+      pushToast('success', 'Task deleted successfully.');
+      await loadBoardData();
+    } catch {
+      pushToast('error', 'Failed to delete task.');
+    } finally {
+      setDeletingTask(false);
+    }
   };
 
   const handleQuickStatusChange = async (task: Task, newStatusId: string) => {
     if (task.task_status_id === newStatusId) return;
-    await taskService.update(task.id, {
-      task_status_id: newStatusId,
-      task_title: task.task_title,
-      task_description: task.task_description,
-      task_position: task.task_position,
-    });
-    await loadBoardData();
+    const nextStatus = statuses.find((s) => s.id === newStatusId);
+    try {
+      await taskService.update(task.id, {
+        task_status_id: newStatusId,
+        task_title: task.task_title,
+        task_description: task.task_description,
+        task_position: task.task_position,
+      });
+      pushToast(
+        'info',
+        `Moved to "${nextStatus?.task_status_name ?? 'new status'}".`
+      );
+      await loadBoardData();
+    } catch {
+      pushToast('error', 'Failed to update task status.');
+    }
   };
 
   const visibleStatuses = filterStatusId
@@ -262,7 +302,7 @@ function App() {
                           task={task}
                           statuses={statuses}
                           onEdit={handleOpenEditTask}
-                          onDelete={handleDeleteTask}
+                          onDelete={handleRequestDeleteTask}
                           onQuickStatusChange={
                             handleQuickStatusChange
                           }
@@ -291,7 +331,13 @@ function App() {
         statuses={statuses}
         editingTask={editingTask}
         defaultStatusId={defaultStatusId}
-        onSaved={loadBoardData}
+        onSaved={async () => {
+          pushToast(
+            'success',
+            editingTask ? 'Task updated successfully.' : 'New task created.'
+          );
+          await loadBoardData();
+        }}
       />
 
       <StatusManagerModal
@@ -306,6 +352,25 @@ function App() {
         statuses={statuses}
         onClose={() => setHistoryTask(null)}
       />
+
+      <ConfirmModal
+        isOpen={Boolean(taskToDelete)}
+        title="Delete Task?"
+        message={
+          taskToDelete
+            ? `Are you sure you want to permanently delete "${taskToDelete.task_title}"? This action cannot be undone.`
+            : ''
+        }
+        confirmLabel="Yes, Delete"
+        cancelLabel="Cancel"
+        loading={deletingTask}
+        onConfirm={handleConfirmDeleteTask}
+        onCancel={() => {
+          if (!deletingTask) setTaskToDelete(null);
+        }}
+      />
+
+      <ToastStack toasts={toasts} onDismiss={dismissToast} />
 
       {/* Version Badge */}
       <span className="pointer-events-none fixed right-4 bottom-3 z-40 rounded-full border border-slate-200/80 bg-white/80 px-2.5 py-0.5 text-[11px] font-medium text-slate-400 backdrop-blur">

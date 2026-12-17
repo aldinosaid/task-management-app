@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { Loader2, X } from 'lucide-react';
 import { taskService } from '../api/services';
 import type { Task, TaskStatus } from '../types';
+import { AlertBanner } from './AlertBanner';
 
 interface Props {
     isOpen: boolean;
@@ -103,11 +104,7 @@ export const TaskFormModal: React.FC<Props> = ({
                     </button>
                 </div>
 
-                {errorMsg && (
-                    <div className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-                        {errorMsg}
-                    </div>
-                )}
+                <AlertBanner message={errorMsg} onDismiss={() => setErrorMsg('')} />
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div>

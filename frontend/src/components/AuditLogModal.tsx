@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { Clock, Loader2, X } from 'lucide-react';
 import { taskService } from '../api/services';
 import type { Task, TaskAuditLog, TaskStatus } from '../types';
+import { AlertBanner } from './AlertBanner';
 
 interface Props {
     task: Task | null;
@@ -81,9 +82,7 @@ export const AuditLogModal: React.FC<Props> = ({ task, statuses, onClose }) => {
                         Loading...
                     </div>
                 ) : errorMsg ? (
-                    <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-                        {errorMsg}
-                    </div>
+                    <AlertBanner message={errorMsg} className="mb-0" />
                 ) : logs.length === 0 ? (
                     <p className="py-8 text-center text-sm text-slate-500">
                         No activity log for this task.
