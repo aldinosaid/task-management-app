@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import {
-  CheckSquare,
   Loader2,
   LogOut,
   Plus,
   Search,
   Settings2,
 } from 'lucide-react';
+import appLogo from './assets/task-management-logo.png';
 import { statusService, taskService } from './api/services';
 import type { Task, TaskStatus, User } from './types';
 import { AuthPage } from './components/AuthPage';
@@ -136,9 +136,11 @@ function App() {
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white">
-              <CheckSquare className="h-5 w-5" />
-            </div>
+            <img
+              src={appLogo}
+              alt="Task Management App logo"
+              className="h-9 w-9 rounded-xl object-contain"
+            />
             <div>
               <h1 className="text-base font-bold text-slate-900">Task Management App</h1>
               <p className="text-xs text-slate-500">Halo, {user.user_name}</p>

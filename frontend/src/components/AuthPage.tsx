@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { CheckSquare, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import appLogo from '../assets/task-management-logo.png';
 import { authService } from '../api/services';
 import type { User } from '../types';
 
@@ -58,9 +59,11 @@ export const AuthPage: React.FC<Props> = ({ onAuthSuccess }) => {
         <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
             <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
                 <div className="mb-6 flex flex-col items-center text-center">
-                    <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm">
-                        <CheckSquare className="h-6 w-6" />
-                    </div>
+                    <img
+                        src={appLogo}
+                        alt="Task Management App logo"
+                        className="mb-3 h-14 w-14 rounded-xl object-contain shadow-sm"
+                    />
                     <h1 className="text-2xl font-bold text-slate-900">
                         {mode === 'login' ? 'Sign in to Task Management App' : 'Create New Account'}
                     </h1>
