@@ -41,22 +41,22 @@ func main() {
 	statusHandler := handlers.NewStatusHandler(statusRepo)
 	taskHandler := handlers.NewTaskHandler(taskRepo)
 
-	r := chi.NewRouter()
-	r.Use(middleware.RequestLogger(logger))
-	r.Use(httprate.LimitByIP(100, time.Minute))
-	r.Use(cors.Handler(cors.Options{
+	router := chi.NewRouter()
+	router.Use(middleware.RequestLogger(logger))
+	router.Use(httprate.LimitByIP(100, time.Minute))
+	router.Use(cors.Handler(cors.Options{
 		AllowedOrigins:   []string{cfg.CORSOrigin, "http://localhost:5173"},
 		AllowedMethods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
 		AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type"},
 		AllowCredentials: true,
 	}))
 
-	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
+	router.Get("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
 	})
 
-	r.Route("/api", func(api chi.Router) {
+	router.Route("/api", func(api chi.Router) {
 		api.Post("/auth/register", authHandler.Register)
 		api.Post("/auth/login", authHandler.Login)
 
