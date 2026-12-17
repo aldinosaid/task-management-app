@@ -97,7 +97,12 @@ export const StatusManagerModal: React.FC<Props> = ({ isOpen, onClose, statuses,
             <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
                 <div className="mb-4 flex items-center justify-between">
                     <h2 className="text-lg font-semibold text-slate-900">Status Configuration</h2>
-                    <button onClick={onClose} className="rounded-lg p-1 text-slate-500 hover:bg-slate-100">
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        aria-label="Close status configuration"
+                        className="rounded-lg p-1 text-slate-500 hover:bg-slate-100"
+                    >
                         <X className="h-5 w-5" />
                     </button>
                 </div>
@@ -119,7 +124,7 @@ export const StatusManagerModal: React.FC<Props> = ({ isOpen, onClose, statuses,
                         value={newColor}
                         onChange={(e) => setNewColor(e.target.value)}
                         className="h-10 w-12 cursor-pointer rounded-lg border border-slate-300 p-1"
-                        title="Warna status"
+                        title="Status color"
                     />
                     <label className="flex items-center gap-1.5 text-xs text-slate-600">
                         <input

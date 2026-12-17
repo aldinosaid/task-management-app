@@ -30,7 +30,7 @@ export const AuditLogModal: React.FC<Props> = ({ task, statuses, onClose }) => {
             taskService
                 .getAuditLogs(task.id)
                 .then((data) => setLogs(data))
-                .catch(() => setErrorMsg('Gagal memuat riwayat perubahan.'))
+                .catch(() => setErrorMsg('Failed to load activity logs.'))
                 .finally(() => setLoading(false));
         } else if (dialog.open) {
             dialog.close();
@@ -39,11 +39,11 @@ export const AuditLogModal: React.FC<Props> = ({ task, statuses, onClose }) => {
 
     const getStatusName = (id: string | null) => {
         if (!id) return '-';
-        return statuses.find((s) => s.id === id)?.task_status_name || 'Status dihapus';
+        return statuses.find((s) => s.id === id)?.task_status_name || 'Deleted status';
     };
 
     const formatDate = (iso: string) =>
-        new Intl.DateTimeFormat('id-ID', {
+        new Intl.DateTimeFormat('en-US', {
             dateStyle: 'medium',
             timeStyle: 'short',
         }).format(new Date(iso));
@@ -68,7 +68,7 @@ export const AuditLogModal: React.FC<Props> = ({ task, statuses, onClose }) => {
                     <button
                         type="button"
                         onClick={onClose}
-                        aria-label="Tutup riwayat"
+                        aria-label="Close activity log"
                         className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
                     >
                         <X className="h-5 w-5" />

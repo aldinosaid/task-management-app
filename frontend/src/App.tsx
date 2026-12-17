@@ -73,7 +73,7 @@ function App() {
       setStatuses(statusList);
       setTasks(taskList);
     } catch {
-      // 401 ditangani otomatis oleh interceptor client.ts
+      // 401 is handled automatically by the client.ts interceptor
     } finally {
       setLoading(false);
     }
@@ -110,7 +110,7 @@ function App() {
   };
 
   const handleDeleteTask = async (taskId: string) => {
-    if (!window.confirm('Yakin ingin menghapus task ini?')) return;
+    if (!window.confirm('Are you sure you want to delete this task?')) return;
     await taskService.remove(taskId);
     await loadBoardData();
   };
@@ -143,7 +143,7 @@ function App() {
             />
             <div>
               <h1 className="text-base font-bold text-slate-900">Task Management App</h1>
-              <p className="text-xs text-slate-500">Halo, {user.user_name}</p>
+              <p className="text-xs text-slate-500">Hello, {user.user_name}</p>
             </div>
           </div>
 
@@ -167,7 +167,7 @@ function App() {
             <button
               type="button"
               onClick={handleLogout}
-              title="Keluar"
+              title="Sign Out"
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-red-50 hover:text-red-600"
             >
               <LogOut className="h-4 w-4" />
@@ -193,7 +193,7 @@ function App() {
           <select
             value={filterStatusId}
             onChange={(e) => setFilterStatusId(e.target.value)}
-            aria-label="Filter berdasarkan status"
+            aria-label="Filter by status"
             className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 shadow-xs focus:border-blue-500 focus:outline-none"
           >
             <option value="">All Status ({tasks.length})</option>
@@ -242,7 +242,7 @@ function App() {
                     <button
                       type="button"
                       onClick={() => handleOpenCreateTask(st.id)}
-                      title={`Tambah task ke ${st.task_status_name}`}
+                      title={`Add task to ${st.task_status_name}`}
                       className="rounded-lg p-1 text-slate-500 hover:bg-white hover:text-blue-600"
                     >
                       <Plus className="h-4 w-4" />
