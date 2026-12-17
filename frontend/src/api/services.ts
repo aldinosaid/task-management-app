@@ -1,5 +1,5 @@
 import { apiClient } from './client';
-import { Task, TaskAuditLog, TaskStatus, User } from '../types';
+import type { Task, TaskAuditLog, TaskStatus, User } from '../types';
 
 interface AuthResponse {
     user: User;
