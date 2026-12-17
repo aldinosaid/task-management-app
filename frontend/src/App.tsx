@@ -88,12 +88,17 @@ function App() {
 
   if (!token || !user) {
     return (
-      <AuthPage
-        onAuthSuccess={(loggedUser, jwt) => {
-          setUser(loggedUser);
-          setToken(jwt);
-        }}
-      />
+      <>
+        <AuthPage
+          onAuthSuccess={(loggedUser, jwt) => {
+            setUser(loggedUser);
+            setToken(jwt);
+          }}
+        />
+        <span className="pointer-events-none fixed right-4 bottom-3 z-40 rounded-full border border-slate-200/80 bg-white/80 px-2.5 py-0.5 text-[11px] font-medium text-slate-400 backdrop-blur">
+          v{__APP_VERSION__}
+        </span>
+      </>
     );
   }
 
@@ -301,6 +306,11 @@ function App() {
         statuses={statuses}
         onClose={() => setHistoryTask(null)}
       />
+
+      {/* Version Badge */}
+      <span className="pointer-events-none fixed right-4 bottom-3 z-40 rounded-full border border-slate-200/80 bg-white/80 px-2.5 py-0.5 text-[11px] font-medium text-slate-400 backdrop-blur">
+        v{__APP_VERSION__}
+      </span>
     </div>
   );
 }
