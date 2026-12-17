@@ -34,7 +34,7 @@ export const StatusManagerModal: React.FC<Props> = ({ isOpen, onClose, statuses,
             setNewCompleted(false);
             await onUpdated();
         } catch {
-            setErrorMsg('Gagal menambah status baru.');
+            setErrorMsg('Failed to add new status.');
         } finally {
             setSaving(false);
         }
@@ -53,7 +53,7 @@ export const StatusManagerModal: React.FC<Props> = ({ isOpen, onClose, statuses,
             await statusService.reorder(reordered.map((s) => s.id));
             await onUpdated();
         } catch {
-            setErrorMsg('Gagal mengubah urutan status.');
+            setErrorMsg('Failed to reorder status.');
         } finally {
             setSaving(false);
         }
@@ -72,7 +72,7 @@ export const StatusManagerModal: React.FC<Props> = ({ isOpen, onClose, statuses,
             });
             await onUpdated();
         } catch {
-            setErrorMsg('Gagal mengubah nama status.');
+            setErrorMsg('Failed to rename status.');
         } finally {
             setSaving(false);
         }
@@ -86,7 +86,7 @@ export const StatusManagerModal: React.FC<Props> = ({ isOpen, onClose, statuses,
             await statusService.remove(st.id, fallback?.id);
             await onUpdated();
         } catch {
-            setErrorMsg('Status tidak bisa dihapus (pastikan minimal tersisa 1 status).');
+            setErrorMsg('Failed to delete status (at least one status must remain).');
         } finally {
             setSaving(false);
         }
@@ -96,7 +96,7 @@ export const StatusManagerModal: React.FC<Props> = ({ isOpen, onClose, statuses,
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
             <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
                 <div className="mb-4 flex items-center justify-between">
-                    <h2 className="text-lg font-semibold text-slate-900">Kelola Status & Urutan</h2>
+                    <h2 className="text-lg font-semibold text-slate-900">Status Configuration</h2>
                     <button onClick={onClose} className="rounded-lg p-1 text-slate-500 hover:bg-slate-100">
                         <X className="h-5 w-5" />
                     </button>
@@ -109,7 +109,7 @@ export const StatusManagerModal: React.FC<Props> = ({ isOpen, onClose, statuses,
                 <form onSubmit={handleAdd} className="mb-5 flex flex-wrap gap-2">
                     <input
                         type="text"
-                        placeholder="Nama status baru (misal: QA Review)"
+                        placeholder="New status name (e.g: QA Review)"
                         value={newName}
                         onChange={(e) => setNewName(e.target.value)}
                         className="min-w-[180px] flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
@@ -127,14 +127,14 @@ export const StatusManagerModal: React.FC<Props> = ({ isOpen, onClose, statuses,
                             checked={newCompleted}
                             onChange={(e) => setNewCompleted(e.target.checked)}
                         />
-                        Selesai
+                        Completed
                     </label>
                     <button
                         type="submit"
                         disabled={saving}
                         className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
                     >
-                        <Plus className="h-4 w-4" /> Tambah
+                        <Plus className="h-4 w-4" /> Add
                     </button>
                 </form>
 
@@ -164,7 +164,7 @@ export const StatusManagerModal: React.FC<Props> = ({ isOpen, onClose, statuses,
                                     disabled={saving || idx === 0}
                                     onClick={() => handleMove(idx, -1)}
                                     className="rounded p-1 text-slate-600 hover:bg-slate-100 disabled:opacity-30"
-                                    title="Naikkan urutan"
+                                    title="Move Up"
                                 >
                                     <ArrowUp className="h-4 w-4" />
                                 </button>
@@ -173,7 +173,7 @@ export const StatusManagerModal: React.FC<Props> = ({ isOpen, onClose, statuses,
                                     disabled={saving || idx === statuses.length - 1}
                                     onClick={() => handleMove(idx, 1)}
                                     className="rounded p-1 text-slate-600 hover:bg-slate-100 disabled:opacity-30"
-                                    title="Turunkan urutan"
+                                    title="Move Down"
                                 >
                                     <ArrowDown className="h-4 w-4" />
                                 </button>
@@ -182,7 +182,7 @@ export const StatusManagerModal: React.FC<Props> = ({ isOpen, onClose, statuses,
                                     disabled={saving || statuses.length <= 1}
                                     onClick={() => handleDelete(st)}
                                     className="rounded p-1 text-red-600 hover:bg-red-50 disabled:opacity-30"
-                                    title="Hapus status"
+                                    title="Delete Status"
                                 >
                                     <Trash2 className="h-4 w-4" />
                                 </button>

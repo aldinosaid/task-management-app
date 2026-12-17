@@ -47,7 +47,7 @@ export const TaskCard: React.FC<Props> = ({
                         <button
                             onClick={() => onOpenHistory(task)}
                             className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-                            title="Riwayat perubahan"
+                            title="Activity Log"
                         >
                             <History className="h-4 w-4" />
                         </button>
@@ -61,7 +61,7 @@ export const TaskCard: React.FC<Props> = ({
                         <button
                             onClick={() => onDelete(task.id)}
                             className="rounded-lg p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600"
-                            title="Hapus task"
+                            title="Delete task"
                         >
                             <Trash2 className="h-4 w-4" />
                         </button>
@@ -78,7 +78,7 @@ export const TaskCard: React.FC<Props> = ({
 
             <div className="mt-4 border-t border-slate-100 pt-3">
                 <label className="mb-1 block text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                    Ubah Status Cepat
+                    Status
                 </label>
                 <select
                     value={task.task_status_id}

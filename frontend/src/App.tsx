@@ -1,121 +1,306 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
+import {
+  CheckSquare,
+  Loader2,
+  LogOut,
+  Plus,
+  Search,
+  Settings2,
+} from 'lucide-react';
+import { statusService, taskService } from './api/services';
+import type { Task, TaskStatus, User } from './types';
+import { AuthPage } from './components/AuthPage';
+import { TaskCard } from './components/TaskCard';
+import { TaskFormModal } from './components/TaskFormModal';
+import { StatusManagerModal } from './components/StatusManagerModal';
+import { AuditLogModal } from './components/AuditLogModal';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [user, setUser] = useState<User | null>(() => {
+    const raw = localStorage.getItem('user');
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw) as User;
+    } catch {
+      return null;
+    }
+  });
+  const [token, setToken] = useState<string | null>(() =>
+    localStorage.getItem('token')
+  );
+
+  const [statuses, setStatuses] = useState<TaskStatus[]>([]);
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filterStatusId, setFilterStatusId] = useState('');
+
+  // Modal states
+  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [defaultStatusId, setDefaultStatusId] = useState<string | undefined>();
+  const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
+  const [historyTask, setHistoryTask] = useState<Task | null>(null);
+
+  const handleLogout = useCallback(() => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    setToken(null);
+    setUser(null);
+    setStatuses([]);
+    setTasks([]);
+  }, []);
+
+  useEffect(() => {
+    const onUnauthorized = () => handleLogout();
+    window.addEventListener('auth:unauthorized', onUnauthorized);
+    return () => window.removeEventListener('auth:unauthorized', onUnauthorized);
+  }, [handleLogout]);
+
+  const loadBoardData = useCallback(async () => {
+    if (!token) return;
+    setLoading(true);
+    try {
+      const [statusList, taskList] = await Promise.all([
+        statusService.list(),
+        taskService.list({
+          task_status_id: filterStatusId || undefined,
+          search: searchQuery.trim() || undefined,
+        }),
+      ]);
+      setStatuses(statusList);
+      setTasks(taskList);
+    } catch {
+      // 401 ditangani otomatis oleh interceptor client.ts
+    } finally {
+      setLoading(false);
+    }
+  }, [token, filterStatusId, searchQuery]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void loadBoardData();
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [loadBoardData]);
+
+  if (!token || !user) {
+    return (
+      <AuthPage
+        onAuthSuccess={(loggedUser, jwt) => {
+          setUser(loggedUser);
+          setToken(jwt);
+        }}
+      />
+    );
+  }
+
+  const handleOpenCreateTask = (statusId?: string) => {
+    setEditingTask(null);
+    setDefaultStatusId(statusId);
+    setIsTaskModalOpen(true);
+  };
+
+  const handleOpenEditTask = (task: Task) => {
+    setEditingTask(task);
+    setDefaultStatusId(undefined);
+    setIsTaskModalOpen(true);
+  };
+
+  const handleDeleteTask = async (taskId: string) => {
+    if (!window.confirm('Yakin ingin menghapus task ini?')) return;
+    await taskService.remove(taskId);
+    await loadBoardData();
+  };
+
+  const handleQuickStatusChange = async (task: Task, newStatusId: string) => {
+    if (task.task_status_id === newStatusId) return;
+    await taskService.update(task.id, {
+      task_status_id: newStatusId,
+      task_title: task.task_title,
+      task_description: task.task_description,
+      task_position: task.task_position,
+    });
+    await loadBoardData();
+  };
+
+  const visibleStatuses = filterStatusId
+    ? statuses.filter((s) => s.id === filterStatusId)
+    : statuses;
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="min-h-screen bg-slate-50">
+      {/* Top Navbar */}
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white">
+              <CheckSquare className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-base font-bold text-slate-900">Task Management App</h1>
+              <p className="text-xs text-slate-500">Halo, {user.user_name}</p>
+            </div>
+          </div>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsStatusModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              <Settings2 className="h-4 w-4" />
+              Status Configuration
+            </button>
+            <button
+              type="button"
+              onClick={() => handleOpenCreateTask()}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+            >
+              <Plus className="h-4 w-4" />
+              Add New Task
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Keluar"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-red-50 hover:text-red-600"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      </header>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      {/* Filter & Search Bar */}
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+        <div className="mb-6 flex flex-wrap items-center gap-3">
+          <div className="relative min-w-[240px] flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search tasks by title or description..."
+              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-4 pl-10 text-sm text-slate-800 shadow-xs focus:border-blue-500 focus:outline-none"
+            />
+          </div>
+
+          <select
+            value={filterStatusId}
+            onChange={(e) => setFilterStatusId(e.target.value)}
+            aria-label="Filter berdasarkan status"
+            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 shadow-xs focus:border-blue-500 focus:outline-none"
+          >
+            <option value="">All Status ({tasks.length})</option>
+            {statuses.map((st) => (
+              <option key={st.id} value={st.id}>
+                {st.task_status_name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Kanban / Status Columns */}
+        {loading && statuses.length === 0 ? (
+          <div className="flex items-center justify-center py-20 text-slate-500">
+            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+            Loading...
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {visibleStatuses.map((st) => {
+              const columnTasks = tasks.filter(
+                (t) => t.task_status_id === st.id
+              );
+
+              return (
+                <section
+                  key={st.id}
+                  className="flex flex-col rounded-2xl border border-slate-200/80 bg-slate-100/70 p-4"
+                >
+                  <div className="mb-3 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="h-3 w-3 rounded-full"
+                        style={{
+                          backgroundColor: st.task_status_color,
+                        }}
+                      />
+                      <h2 className="text-sm font-bold text-slate-800">
+                        {st.task_status_name}
+                      </h2>
+                      <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-slate-600 shadow-2xs">
+                        {columnTasks.length}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleOpenCreateTask(st.id)}
+                      title={`Tambah task ke ${st.task_status_name}`}
+                      className="rounded-lg p-1 text-slate-500 hover:bg-white hover:text-blue-600"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  <div className="flex flex-1 flex-col gap-3">
+                    <AnimatePresence mode="popLayout">
+                      {columnTasks.map((task) => (
+                        <TaskCard
+                          key={task.id}
+                          task={task}
+                          statuses={statuses}
+                          onEdit={handleOpenEditTask}
+                          onDelete={handleDeleteTask}
+                          onQuickStatusChange={
+                            handleQuickStatusChange
+                          }
+                          onOpenHistory={setHistoryTask}
+                        />
+                      ))}
+                    </AnimatePresence>
+
+                    {columnTasks.length === 0 && (
+                      <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-slate-300 py-10 text-xs text-slate-400">
+                        No tasks yet
+                      </div>
+                    )}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        )}
+      </main>
+
+      {/* Modals */}
+      <TaskFormModal
+        isOpen={isTaskModalOpen}
+        onClose={() => setIsTaskModalOpen(false)}
+        statuses={statuses}
+        editingTask={editingTask}
+        defaultStatusId={defaultStatusId}
+        onSaved={loadBoardData}
+      />
+
+      <StatusManagerModal
+        isOpen={isStatusModalOpen}
+        onClose={() => setIsStatusModalOpen(false)}
+        statuses={statuses}
+        onUpdated={loadBoardData}
+      />
+
+      <AuditLogModal
+        task={historyTask}
+        statuses={statuses}
+        onClose={() => setHistoryTask(null)}
+      />
+    </div>
+  );
 }
 
-export default App
+export default App;
