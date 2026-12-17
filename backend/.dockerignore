@@ -1,0 +1,9 @@
+bin
+tmp
+server
+main
+app
+.git
+*.out
+*.test
+.DS_Store
